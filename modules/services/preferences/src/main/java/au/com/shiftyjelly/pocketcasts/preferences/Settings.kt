@@ -39,6 +39,18 @@ import kotlinx.coroutines.flow.StateFlow
 import au.com.shiftyjelly.pocketcasts.images.R as IR
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
+const val FINE_VOLUME_MIN_PERCENT = 5
+const val FINE_VOLUME_MAX_PERCENT = 100
+
+/**
+ * Converts the fine volume slider percentage to a player gain. The slider is squared so that it feels
+ * closer to how loud it sounds: 90% is about -1.8 dB, 70% about -6 dB and 50% about -12 dB.
+ */
+fun fineVolumeGain(percent: Int): Float {
+    val fraction = percent.coerceIn(FINE_VOLUME_MIN_PERCENT, FINE_VOLUME_MAX_PERCENT) / 100f
+    return fraction * fraction
+}
+
 interface Settings : RemoteConfigFetchSettings {
 
     companion object {
@@ -407,6 +419,12 @@ interface Settings : RemoteConfigFetchSettings {
     val artworkConfiguration: UserSetting<ArtworkConfiguration>
 
     val globalPlaybackEffects: UserSetting<PlaybackEffects>
+
+    /**
+     * Fine volume trim applied inside the app's player, as a percentage from
+     * [FINE_VOLUME_MIN_PERCENT] to [FINE_VOLUME_MAX_PERCENT]. 100 means no change.
+     */
+    val fineVolumePercent: UserSetting<Int>
 
     fun getMigratedVersionCode(): Int
     fun setMigratedVersionCode(versionCode: Int)

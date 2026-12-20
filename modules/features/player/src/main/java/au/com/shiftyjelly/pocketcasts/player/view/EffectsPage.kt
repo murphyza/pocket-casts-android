@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.Slider
+import androidx.compose.material.SliderDefaults
 import androidx.compose.material.Switch
 import androidx.compose.material.SwitchDefaults
 import androidx.compose.runtime.Composable
@@ -44,6 +46,9 @@ import au.com.shiftyjelly.pocketcasts.compose.components.TextP40
 import au.com.shiftyjelly.pocketcasts.compose.components.TextP50
 import au.com.shiftyjelly.pocketcasts.models.type.TrimMode
 import au.com.shiftyjelly.pocketcasts.player.R
+import au.com.shiftyjelly.pocketcasts.preferences.FINE_VOLUME_MAX_PERCENT
+import au.com.shiftyjelly.pocketcasts.preferences.FINE_VOLUME_MIN_PERCENT
+import kotlin.math.roundToInt
 import au.com.shiftyjelly.pocketcasts.images.R as IR
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
@@ -64,6 +69,7 @@ internal fun EffectsPage(
     trimMode: TrimMode,
     trimDetail: String,
     isVolumeBoosted: Boolean,
+    fineVolumePercent: Int,
     colors: EffectsColors,
     onSpeedDownClick: () -> Unit,
     onSpeedUpClick: () -> Unit,
@@ -71,6 +77,7 @@ internal fun EffectsPage(
     onTrimToggle: (Boolean) -> Unit,
     onTrimModeSelect: (TrimMode) -> Unit,
     onVolumeBoostToggle: (Boolean) -> Unit,
+    onFineVolumeChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     settingsTabBar: @Composable () -> Unit = {},
 ) {
@@ -149,6 +156,12 @@ internal fun EffectsPage(
             onCheckedChange = onVolumeBoostToggle,
             isDetailFullWidth = false,
         )
+        EffectsDivider(colors.contrast05)
+        FineVolumeSection(
+            percent = fineVolumePercent,
+            colors = colors,
+            onPercentChange = onFineVolumeChange,
+        )
         val bottomPadding = with(LocalDensity.current) { ((if (isTrimOn) 16 else 68) * density).toInt().toDp() }
         Spacer(Modifier.height(bottomPadding))
     }
@@ -202,6 +215,63 @@ private fun EffectSection(
                     color = colors.contrast02,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun FineVolumeSection(
+    percent: Int,
+    colors: EffectsColors,
+    onPercentChange: (Int) -> Unit,
+) {
+    val title = stringResource(LR.string.player_effects_fine_volume)
+    Row(modifier = Modifier.padding(horizontal = 16.dp)) {
+        EffectIcon(IR.drawable.ic_filters_volume, colors.contrast02)
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextP40(
+                    text = title,
+                    color = colors.contrast01,
+                    modifier = Modifier.weight(1f),
+                )
+                TextP40(
+                    text = stringResource(LR.string.player_effects_fine_volume_value, percent),
+                    color = colors.contrast01,
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SpeedButton(
+                    iconId = IR.drawable.ic_minus,
+                    contentDescription = stringResource(LR.string.player_effects_fine_volume_down),
+                    tint = colors.contrast02,
+                    onClick = { onPercentChange((percent - 1).coerceAtLeast(FINE_VOLUME_MIN_PERCENT)) },
+                )
+                Slider(
+                    value = percent.toFloat(),
+                    onValueChange = { onPercentChange(it.roundToInt()) },
+                    valueRange = FINE_VOLUME_MIN_PERCENT.toFloat()..FINE_VOLUME_MAX_PERCENT.toFloat(),
+                    colors = SliderDefaults.colors(
+                        thumbColor = colors.switchTint,
+                        activeTrackColor = colors.switchTint,
+                        inactiveTrackColor = colors.contrast05,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { contentDescription = title },
+                )
+                SpeedButton(
+                    iconId = IR.drawable.ic_effects_plus,
+                    contentDescription = stringResource(LR.string.player_effects_fine_volume_up),
+                    tint = colors.contrast02,
+                    onClick = { onPercentChange((percent + 1).coerceAtMost(FINE_VOLUME_MAX_PERCENT)) },
+                )
+            }
+            TextP50(
+                text = stringResource(LR.string.player_effects_fine_volume_detail),
+                color = colors.contrast02,
+            )
         }
     }
 }

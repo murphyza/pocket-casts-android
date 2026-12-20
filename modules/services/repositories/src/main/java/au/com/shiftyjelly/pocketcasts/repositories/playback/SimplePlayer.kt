@@ -22,6 +22,7 @@ import androidx.media3.ui.WearUnsuitableOutputPlaybackSuppressionResolverListene
 import au.com.shiftyjelly.pocketcasts.models.entity.Podcast
 import au.com.shiftyjelly.pocketcasts.models.to.PlaybackEffects
 import au.com.shiftyjelly.pocketcasts.preferences.Settings
+import au.com.shiftyjelly.pocketcasts.preferences.fineVolumeGain
 import au.com.shiftyjelly.pocketcasts.repositories.fingerprint.FingerprintPcmTap
 import au.com.shiftyjelly.pocketcasts.repositories.stats.PlaybackStatsCollector
 import au.com.shiftyjelly.pocketcasts.repositories.user.StatsManager
@@ -33,9 +34,14 @@ import au.com.shiftyjelly.pocketcasts.utils.fingerprint.FingerprintDecodePolicy
 import au.com.shiftyjelly.pocketcasts.utils.fingerprint.FingerprintPolicy
 import au.com.shiftyjelly.pocketcasts.utils.log.LogBuffer
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -66,6 +72,10 @@ class SimplePlayer(
     @Volatile
     private var renderersFactory: ShiftyRenderersFactory? = null
     private var playbackEffects: PlaybackEffects? = null
+
+    // The volume requested by the app (normal, ducked or fading out), before the fine volume trim is applied.
+    private var requestedVolume: Float = 1.0f
+    private var fineVolumeScope: CoroutineScope? = null
 
     var videoWidth: Int = 0
     var videoHeight: Int = 0
@@ -144,6 +154,8 @@ class SimplePlayer(
             LogBuffer.e(LogBuffer.TAG_PLAYBACK, e, "Play failed to release.")
         }
 
+        fineVolumeScope?.cancel()
+        fineVolumeScope = null
         player = null
         prepared = false
         pendingSurface = null
@@ -201,11 +213,16 @@ class SimplePlayer(
     }
 
     override fun setVolume(volume: Float) {
-        player?.volume = volume
+        requestedVolume = volume
+        applyVolume()
+    }
+
+    private fun applyVolume() {
+        player?.volume = requestedVolume * fineVolumeGain(settings.fineVolumePercent.value)
     }
 
     fun getVolume(): Float? {
-        return player?.volume
+        return player?.let { requestedVolume }
     }
 
     /**
@@ -213,7 +230,7 @@ class SimplePlayer(
      * while 0.0 represents complete silence
      */
     fun restoreVolume() {
-        player?.volume = 1.0f
+        setVolume(1.0f)
     }
 
     override fun setPodcast(podcast: Podcast?) {}
@@ -254,6 +271,12 @@ class SimplePlayer(
         val surfaceToAttach = pendingSurface
         handleStop()
         this.player = player
+        applyVolume()
+        fineVolumeScope = CoroutineScope(Dispatchers.Main.immediate + Job()).also { scope ->
+            settings.fineVolumePercent.flow
+                .onEach { applyVolume() }
+                .launchIn(scope)
+        }
         surfaceToAttach?.let { surface ->
             try {
                 player.setVideoSurfaceHolder(surface.holder)

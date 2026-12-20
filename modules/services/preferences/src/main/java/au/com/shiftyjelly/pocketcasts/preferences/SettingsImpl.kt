@@ -779,6 +779,12 @@ class SettingsImpl @Inject constructor(
         }
     }
 
+    override val fineVolumePercent = UserSetting.IntPref(
+        sharedPrefKey = "fineVolumePercent",
+        defaultValue = FINE_VOLUME_MAX_PERCENT,
+        sharedPrefs = sharedPreferences,
+    )
+
     private val globalPlaybackSpeed = UserSetting.PrefFromFloat(
         sharedPrefKey = "globalPlaybackSpeed",
         defaultValue = 1.0,

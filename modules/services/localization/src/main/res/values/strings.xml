@@ -520,6 +520,11 @@
     <string name="player_effects_trim_silence">Trim Silence</string>
     <string name="player_effects_voices_sound_louder">Voices sound louder</string>
     <string name="player_effects_volume_boost">Volume Boost</string>
+    <string name="player_effects_fine_volume">Fine volume</string>
+    <string name="player_effects_fine_volume_detail">Fine-tune the volume between your phone\'s volume steps. Applies to all podcasts.</string>
+    <string name="player_effects_fine_volume_value">%d%%</string>
+    <string name="player_effects_fine_volume_down">Fine volume down</string>
+    <string name="player_effects_fine_volume_up">Fine volume up</string>
     <string name="player_end_playback_clear_up_next">Close and clear Up Next</string>
     <string name="player_more_actions">More actions</string>
     <string name="player_notification_skip_back">Back %d secs</string>

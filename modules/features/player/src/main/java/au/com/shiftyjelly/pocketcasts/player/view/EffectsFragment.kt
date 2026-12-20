@@ -120,11 +120,13 @@ class EffectsFragment : BaseDialogFragment() {
 
         return contentWithoutConsumedInsets {
             AppTheme(theme.activeTheme) {
+                val fineVolumePercent by settings.fineVolumePercent.flow.collectAsStateWithLifecycle()
                 EffectsPage(
                     speedText = speedText,
                     trimMode = trimMode,
                     trimDetail = trimDetail(),
                     isVolumeBoosted = isVolumeBoosted,
+                    fineVolumePercent = fineVolumePercent,
                     colors = EffectsColors(
                         background = backgroundColor,
                         contrast01 = Color(ThemeColor.playerContrast01(theme.activeTheme)),
@@ -149,6 +151,7 @@ class EffectsFragment : BaseDialogFragment() {
                     onTrimToggle = ::onTrimToggle,
                     onTrimModeSelect = ::onTrimModeSelect,
                     onVolumeBoostToggle = ::onVolumeBoostToggle,
+                    onFineVolumeChange = { settings.fineVolumePercent.set(it, updateModifiedAt = false) },
                     settingsTabBar = { EffectsSettingsTabBar() },
                     modifier = Modifier
                         .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom))
