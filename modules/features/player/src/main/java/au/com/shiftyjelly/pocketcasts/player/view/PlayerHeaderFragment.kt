@@ -106,6 +106,7 @@ import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.ArtworkOrVideo
 import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.ArtworkOrVideoState
 import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.EpisodeTitles
 import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.PlayerControls
+import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.PlayerFineVolume
 import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.PlayerSeekBar
 import au.com.shiftyjelly.pocketcasts.player.view.nowplaying.VideoBox
 import au.com.shiftyjelly.pocketcasts.player.view.shelf.PlayerShelf
@@ -114,6 +115,7 @@ import au.com.shiftyjelly.pocketcasts.player.viewmodel.PlayerViewModel
 import au.com.shiftyjelly.pocketcasts.player.viewmodel.ShelfSharedViewModel
 import au.com.shiftyjelly.pocketcasts.player.viewmodel.ShelfSharedViewModel.NavigationState
 import au.com.shiftyjelly.pocketcasts.player.viewmodel.ShelfSharedViewModel.SnackbarMessage
+import au.com.shiftyjelly.pocketcasts.preferences.Settings
 import au.com.shiftyjelly.pocketcasts.reimagine.ShareDialogFragment
 import au.com.shiftyjelly.pocketcasts.repositories.playback.PlaybackManager
 import au.com.shiftyjelly.pocketcasts.repositories.playback.PlaybackNoticeInfo
@@ -181,6 +183,9 @@ class PlayerHeaderFragment :
 
     @Inject
     lateinit var eventHorizon: EventHorizon
+
+    @Inject
+    lateinit var settings: Settings
 
     private val viewModel: PlayerViewModel by activityViewModels()
     private val shelfSharedViewModel: ShelfSharedViewModel by activityViewModels()
@@ -853,6 +858,12 @@ class PlayerHeaderFragment :
                             .scale(transitionData.controlsScale)
                             .offset { transitionData.controlsOffset },
                     )
+                    FineVolume(
+                        playerColors = playerColors,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, top = 8.dp, end = 8.dp),
+                    )
                     Spacer(
                         modifier = Modifier.height(dimensionResource(R.dimen.large_play_button_margin_bottom)),
                     )
@@ -870,6 +881,20 @@ class PlayerHeaderFragment :
                 )
             }
         }
+    }
+
+    @Composable
+    private fun FineVolume(
+        playerColors: PlayerColors,
+        modifier: Modifier = Modifier,
+    ) {
+        val percent by settings.fineVolumePercent.flow.collectAsStateWithLifecycle()
+        PlayerFineVolume(
+            percent = percent,
+            playerColors = playerColors,
+            onPercentChange = { settings.fineVolumePercent.set(it, updateModifiedAt = false) },
+            modifier = modifier,
+        )
     }
 
     @Composable
@@ -946,6 +971,10 @@ class PlayerHeaderFragment :
                 PlayerControls(
                     playerColors = playerColors,
                     playerViewModel = viewModel,
+                )
+                FineVolume(
+                    playerColors = playerColors,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(
                     modifier = Modifier.height(16.dp),
@@ -1042,6 +1071,10 @@ class PlayerHeaderFragment :
                     PlayerControls(
                         playerColors = playerColors,
                         playerViewModel = viewModel,
+                    )
+                    FineVolume(
+                        playerColors = playerColors,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
