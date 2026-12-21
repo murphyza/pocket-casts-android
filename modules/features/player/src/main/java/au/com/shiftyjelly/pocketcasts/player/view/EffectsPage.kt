@@ -48,7 +48,8 @@ import au.com.shiftyjelly.pocketcasts.models.type.TrimMode
 import au.com.shiftyjelly.pocketcasts.player.R
 import au.com.shiftyjelly.pocketcasts.preferences.FINE_VOLUME_MAX_PERCENT
 import au.com.shiftyjelly.pocketcasts.preferences.FINE_VOLUME_MIN_PERCENT
-import kotlin.math.roundToInt
+import au.com.shiftyjelly.pocketcasts.preferences.FINE_VOLUME_STEP_PERCENT
+import au.com.shiftyjelly.pocketcasts.preferences.fineVolumeSnap
 import au.com.shiftyjelly.pocketcasts.images.R as IR
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
@@ -246,11 +247,11 @@ private fun FineVolumeSection(
                     iconId = IR.drawable.ic_minus,
                     contentDescription = stringResource(LR.string.player_effects_fine_volume_down),
                     tint = colors.contrast02,
-                    onClick = { onPercentChange((percent - 1).coerceAtLeast(FINE_VOLUME_MIN_PERCENT)) },
+                    onClick = { onPercentChange(fineVolumeSnap((percent - FINE_VOLUME_STEP_PERCENT).toFloat())) },
                 )
                 Slider(
                     value = percent.toFloat(),
-                    onValueChange = { onPercentChange(it.roundToInt()) },
+                    onValueChange = { onPercentChange(fineVolumeSnap(it)) },
                     valueRange = FINE_VOLUME_MIN_PERCENT.toFloat()..FINE_VOLUME_MAX_PERCENT.toFloat(),
                     colors = SliderDefaults.colors(
                         thumbColor = colors.switchTint,
@@ -265,7 +266,7 @@ private fun FineVolumeSection(
                     iconId = IR.drawable.ic_effects_plus,
                     contentDescription = stringResource(LR.string.player_effects_fine_volume_up),
                     tint = colors.contrast02,
-                    onClick = { onPercentChange((percent + 1).coerceAtMost(FINE_VOLUME_MAX_PERCENT)) },
+                    onClick = { onPercentChange(fineVolumeSnap((percent + FINE_VOLUME_STEP_PERCENT).toFloat())) },
                 )
             }
             TextP50(

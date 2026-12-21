@@ -39,8 +39,15 @@ import kotlinx.coroutines.flow.StateFlow
 import au.com.shiftyjelly.pocketcasts.images.R as IR
 import au.com.shiftyjelly.pocketcasts.localization.R as LR
 
-const val FINE_VOLUME_MIN_PERCENT = 5
+const val FINE_VOLUME_MIN_PERCENT = 4
 const val FINE_VOLUME_MAX_PERCENT = 100
+const val FINE_VOLUME_STEP_PERCENT = 2
+
+/** Rounds a fine volume percentage to the nearest [FINE_VOLUME_STEP_PERCENT] within the allowed range. */
+fun fineVolumeSnap(percent: Float): Int {
+    val steps = Math.round(percent / FINE_VOLUME_STEP_PERCENT)
+    return (steps * FINE_VOLUME_STEP_PERCENT).coerceIn(FINE_VOLUME_MIN_PERCENT, FINE_VOLUME_MAX_PERCENT)
+}
 
 /**
  * Converts the fine volume slider percentage to a player gain. The slider is squared so that it feels
